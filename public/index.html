@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elsea</title>
+<style>
+:root{--bg:#eef8fd;--card:#fff;--ink:#0b2a44;--mut:#5a7790;--pri:#1f7ae0;--cy:#22d3ee;--line:#cfe6f5;--soft:#e0f4fc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#071a2b;--card:#0e2a42;--ink:#e6f4fd;--mut:#8fb0c8;--pri:#4b9bff;--cy:#22d3ee;--line:#1d4466;--soft:#123653;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+h1,h2,h3{margin:.2em 0}button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;padding:10px 16px;background:linear-gradient(135deg,var(--pri),var(--cy));color:#fff;font-weight:600}
+button.g{background:var(--soft);color:var(--ink);border:1px solid var(--line)}button.sm{padding:5px 10px;font-size:14px}
+input,textarea,select{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);margin:4px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}
+.wrap{max-width:900px;margin:0 auto;padding:12px 16px 40px}
+.center{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;max-width:420px;margin:0 auto;padding:16px}
+.center .card{width:100%;text-align:left}.logo{font-size:54px;font-weight:800;background:linear-gradient(135deg,var(--pri),var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent}
+.mut{color:var(--mut);font-size:14px}.err{color:#d6336c;font-size:14px;min-height:20px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:6px 0}nav button{white-space:nowrap;background:var(--card);color:var(--ink);border:1px solid var(--line)}nav button.on{background:linear-gradient(135deg,var(--pri),var(--cy));color:#fff;border:0}
+.top{display:flex;justify-content:space-between;align-items:center}
+.pet{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#d6f1fb,#cfe3ff);color:#0b2a44;border-radius:18px;padding:12px 16px;margin:8px 0}
+.pet .e{font-size:48px;animation:bob 3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px)}}
+.bar{height:8px;background:#ffffffaa;border-radius:8px;overflow:hidden;margin:4px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#1f7ae0,#22d3ee)}
+.pet button{background:#fff;color:#0b2a44;padding:6px 10px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.chip{background:var(--soft);border:1px solid var(--line);color:var(--ink);padding:8px 12px;border-radius:20px;font-weight:500}.chip.on{background:var(--pri);color:#fff}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1 1 auto;width:auto}
+.todo{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.todo.done span.t{text-decoration:line-through;opacity:.5}
+.todo input{width:22px;height:22px;margin:0;flex:none}.todo .t{flex:1}
+.sheet{border-radius:18px;padding:18px;min-height:320px;position:relative;border:1px solid var(--line)}
+.sheet textarea{background:transparent;border:0;min-height:260px;color:inherit;font-family:inherit;resize:vertical}.sheet input.ti{background:transparent;border:0;border-bottom:1px solid #8884;font-size:22px;font-weight:700;color:inherit;font-family:inherit}
+.sheet .pe{position:absolute;right:14px;top:10px;font-size:28px}
+.sw{width:30px;height:30px;border-radius:50%;padding:0;border:2px solid var(--line)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;z-index:50;max-width:90vw;box-shadow:0 8px 30px #0005}
+#fill{position:fixed;left:50%;top:50%;width:80px;height:80px;margin:-40px;border-radius:50%;background:linear-gradient(135deg,#1f7ae0,#22d3ee);transform:scale(0);transition:transform 3s ease-in;z-index:40}
+#fill.go{transform:scale(60)}
+#br{position:fixed;inset:0;z-index:45;background:linear-gradient(160deg,#0b4a8f,#0aa5c7);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}
+#orb{width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,#fff,#a5f3fc);box-shadow:0 0 60px #fff8;transform:scale(.6)}
+.fc{min-height:180px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:22px;cursor:pointer;background:linear-gradient(135deg,var(--soft),var(--card))}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/config.js"></script></head><body>
+<div id="app"></div><div id="fill"></div>
+<script>
+const $=s=>document.querySelector(s),A=$('#app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sb=supabase.createClient(CFG.url,CFG.key);
+const blank=()=>({pet:null,pages:[],todos:[],aff:{start:today(),list:[],at:'07:00',sent:''},cards:[],read:{at:'18:00',sent:''}});
+let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(async()=>{if(U&&E){const{error}=await sb.from('userdata').upsert({id:E,data:U});if(error)toast('Could not save. Check your connection.')}},700)};
+let E=null,U=null,stage='welcome',tab='journal',err='',jid=null,emo=null,cat=null,study=null;
+const PETS=[['🐱','Cat'],['🐶','Pup'],['🐰','Bunny'],['🐢','Turtle'],['🦊','Fox'],['🐧','Penguin']];
+const CATS={
+anger:{w:'angry furious irritated frustrated resentful bitter annoyed jealous hostile outraged'.split(' '),msg:'Your anger is telling you something matters. Let’s slow your body down first, then your thoughts.',br:[['Breathe in',4],['Hold',7],['Breathe out slowly',8]],tip:'Long exhales calm your nervous system. Unclench your jaw and drop your shoulders.'},
+anxious:{w:'anxious stressed overwhelmed nervous panicked worried scared tense restless insecure afraid dreading'.split(' '),msg:'You are safe right now. One breath at a time is enough.',br:[['Breathe in',4],['Hold',4],['Breathe out',4],['Hold',4]],tip:'Box breathing: trace the four sides of a square. Name 5 things you can see.'},
+sad:{w:'sad lonely grieving hopeless heartbroken disappointed guilty ashamed empty homesick tired burnt-out hurt discouraged'.split(' '),msg:'It’s okay to feel this. You don’t have to fix it today. Be gentle with yourself.',br:[['Breathe in',4],['Breathe out',6]],tip:'Put a hand on your chest. You are doing better than you think, and you matter.'},
+joy:{w:'happy joyful excited grateful proud hopeful loved confident inspired playful content amused energetic'.split(' '),msg:'Yes! Let this feeling soak in. You earned it. Keep that spark going!',br:[['Breathe in joy',4],['Hold it',2],['Breathe out gratitude',4]],tip:'Write down what made today good so you can revisit it on harder days.'},
+calm:{w:'calm peaceful relaxed numb bored confused curious neutral surprised nostalgic'.split(' '),msg:'A steady moment is a gift. Let’s deepen it and set an intention.',br:[['Breathe in',4],['Breathe out',4]],tip:'Ask yourself: what is one small thing I’d like to move forward today?'}};
+const CN={anger:'Anger',anxious:'Worry and stress',sad:'Sadness',joy:'Joy',calm:'Calm and other'};
+const today=()=>new Date().toISOString().slice(0,10),days=(a,b)=>Math.floor((new Date(b)-new Date(a))/864e5);
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),6000)}
+function notify(t,b){toast(t+': '+b);try{if(window.Notification&&Notification.permission==='granted')new Notification(t,{body:b})}catch(e){}}
+function go(s,e=''){stage=s;err=e;render()}
+function mood(){const p=U.pet;return Math.max(0,Math.round(p.mood-(Date.now()-p.t)/36e5*4))}
+function care(n,pts){const p=U.pet;p.mood=Math.min(100,mood()+n);p.t=Date.now();p.pts+=pts;save();render()}
+const petFace=()=>{const m=mood();return m>70?'😊':m>40?'🙂':m>20?'😕':'😢'};
+function petBar(){const p=U.pet,m=mood();return`<div class="pet"><div class="e">${p.e}</div><div style="flex:1"><b>${esc(p.name)}</b> ${petFace()} <span class="mut" style="color:#0b2a44aa">Lv ${Math.floor(p.pts/30)+1}</span><div class="bar"><i style="width:${m}%"></i></div><div class="row" style="gap:6px"><button onclick="care(10,2)">🍎 Feed</button><button onclick="care(12,3)">🎾 Play</button><button onclick="care(8,2)">💙 Cuddle</button></div></div></div>`}
+function render(){
+if(stage==='welcome')return A.innerHTML=`<div class="center"><div class="logo">Elsea</div><h2>Welcome to Elsea</h2><p>Elsea, the stress calm your nerves.<br><span class="mut">Journal, breathe, study and grow a little companion along the way.</span></p><button onclick="go('login')">Continue</button></div>`;
+if(stage==='login')return A.innerHTML=`<div class="center"><div class="logo" style="font-size:36px">Elsea</div><div class="card"><h2>Log in</h2><input id="a" placeholder="Email"><input id="b" type="password" placeholder="Password"><div class="err">${err}</div><button style="width:100%" onclick="login()">Log in</button><p class="mut"><a href="#" onclick="go('forgot');return false">Forgot password?</a> · <a href="#" onclick="go('signup');return false">Create account</a></p></div></div>`;
+if(stage==='signup')return A.innerHTML=`<div class="center"><div class="logo" style="font-size:36px">Elsea</div><div class="card"><h2>Create account</h2><input id="e" type="email" placeholder="Email"><input id="u" placeholder="Username"><input id="p" type="password" placeholder="Password (6+ characters)"><h3 style="font-size:16px">Security question (required)</h3><select id="q"><option>What was your first pet’s name?</option><option>What primary school did you attend?</option><option>What is your favorite book?</option><option>What city were you born in?</option></select><input id="s" placeholder="Your answer"><div class="err">${err}</div><button style="width:100%" onclick="signup()">Sign up</button><p class="mut"><a href="#" onclick="go('login');return false">I already have an account</a></p></div></div>`;
+if(stage==='forgot')return A.innerHTML=`<div class="center"><div class="card"><h2>Reset password</h2><input id="e" placeholder="Email"><div id="fq"></div><div class="err">${err}</div><button style="width:100%" onclick="forgot()">${window._fu?'Reset password':'Find my account'}</button><p class="mut"><a href="#" onclick="window._fu=null;go('login');return false">Back to log in</a></p></div></div>`;
+if(stage==='pet')return A.innerHTML=`<div class="center"><h2>Choose your companion 💙</h2><p class="mut">You’ll care for them as you care for yourself. They stay with you on every page.</p><div class="grid" style="width:100%">${PETS.map((p,i)=>`<button class="g" onclick="pick(${i})" id="pp${i}"><div style="font-size:44px">${p[0]}</div>${p[1]}</button>`).join('')}</div><input id="pn" placeholder="Name your pet"><div class="err">${err}</div><button onclick="adopt()">Adopt</button></div>`;
+const tabs=[['journal','📓 Journal'],['todo','✅ To-do'],['calm','🌊 Exhale'],['affirm','☀️ Daily Glow'],['study','📚 Study Buddy']];
+A.innerHTML=`<div class="wrap"><div class="top"><div class="logo" style="font-size:32px">Elsea</div><div class="row" style="flex:none"><button class="g sm" onclick="alerts()">🔔 Alerts</button><button class="g sm" onclick="logout()">Log out</button></div></div>${petBar()}<nav>${tabs.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="tab='${t[0]}';render()">${t[1]}</button>`).join('')}</nav><div id="v"></div></div>`;
+$('#v').innerHTML=({journal,todo,calm,affirm,study:studyV})[tab]();}
+const J=b=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+async function login(){const{data,error}=await sb.auth.signInWithPassword({email:$('#a').value.trim(),password:$('#b').value});if(error)return go('login','Incorrect details. Try again.');await start(data.user.id)}
+async function signup(){const b={email:$('#e').value.trim(),username:$('#u').value.trim(),password:$('#p').value,question:$('#q').value,answer:$('#s').value.trim().toLowerCase()};
+if(!/^\S+@\S+\.\S+$/.test(b.email)||!b.username||b.password.length<6||!b.answer)return go('signup','Please fill every field correctly.');
+const r=await fetch('/api/signup',J(b)),j=await r.json();if(!r.ok)return go('signup',j.error);
+const{data,error}=await sb.auth.signInWithPassword({email:b.email,password:b.password});if(error)return go('login','Account created. Please log in.');
+E=data.user.id;U=blank();U.username=b.username;go('pet')}
+async function forgot(){const a=$('#e').value.trim().toLowerCase();
+if(!window._fu){const r=await fetch('/api/question?email='+encodeURIComponent(a));if(!r.ok)return go('forgot','No account found.');const j=await r.json();window._fu=a;go('forgot');$('#e').value=a;$('#fq').innerHTML=`<p><b>${esc(j.question)}</b></p><input id="sa" placeholder="Your answer"><input id="np" type="password" placeholder="New password (6+ characters)">`;return}
+const r=await fetch('/api/reset',J({email:window._fu,answer:$('#sa').value.trim().toLowerCase(),password:$('#np').value}));
+if(!r.ok){$('.err').textContent='Wrong answer or password too short.';return}window._fu=null;go('login','Password reset. Log in now.')}
+let pk=0;function pick(i){pk=i;document.querySelectorAll('[id^=pp]').forEach((b,j)=>b.className=j===i?'':'g')}
+function adopt(){const n=$('#pn').value.trim();if(!n)return go('pet','Give your pet a name.');U.pet={e:PETS[pk][0],name:n,mood:80,t:Date.now(),pts:0};save();stage='app';tab='journal';render()}
+async function start(id){E=id;const{data}=await sb.from('userdata').select('data').eq('id',id).maybeSingle();U=data&&data.data&&data.data.aff?data.data:blank();if(!U.pet)return go('pet');stage='app';tab='journal';render()}
+async function logout(){await sb.auth.signOut();E=U=null;go('welcome')}
+function alerts(){if(!window.Notification)return toast('Alerts are not supported in this browser.');Notification.requestPermission().then(r=>toast(r==='granted'?'Alerts on. Keep Elsea open in a tab to get reminders.':'Alerts blocked. Reminders will still appear inside Elsea.'))}
+/* Journal */
+const PRE={Calm:['#d6f1fb','#0b2a44'],Joyful:['#fff4c2','#5a3b00'],Focus:['#ffffff','#0b2a44'],Night:['#0b1f3a','#cfe8ff'],Ocean:['#0a6fa8','#ffffff'],Rose:['#ffe0ec','#5a1030']};
+function journal(){const P=U.pages;if(!P.length||!P.find(p=>p.id===jid))jid=P[0]&&P[0].id;const p=P.find(x=>x.id===jid);
+return`<div class="row"><button onclick="newPage()">+ New page</button>${P.map(x=>`<button class="chip ${x.id===jid?'on':''}" onclick="jid=${x.id};render()">${esc(x.title||'Untitled')}</button>`).join('')}</div>`+(p?`<div class="card"><div class="row"><b>Mood preset:</b>${Object.keys(PRE).map(k=>`<button class="chip" onclick="theme('${k}')">${k}</button>`).join('')}</div><div class="row" style="margin-top:8px"><label class="mut">Paper <input type="color" value="${p.bg}" oninput="sty('bg',this.value)" style="padding:2px;height:36px"></label><label class="mut">Ink <input type="color" value="${p.fg}" oninput="sty('fg',this.value)" style="padding:2px;height:36px"></label><select onchange="sty('font',this.value)">${['system-ui','Georgia, serif','"Courier New", monospace','"Comic Sans MS", cursive'].map(f=>`<option value='${f}' ${p.font===f?'selected':''}>${f.split(',')[0].replace(/"/g,'')}</option>`).join('')}</select><button class="g sm" style="flex:none" onclick="delPage()">Delete</button></div></div><div class="sheet" id="sh" style="background:${p.bg};color:${p.fg};font-family:${p.font}"><span class="pe">${U.pet.e}</span><input class="ti" placeholder="Title" value="${esc(p.title)}" oninput="jt(this.value)"><textarea placeholder="Write whatever you feel…" oninput="jx(this.value)">${esc(p.text)}</textarea></div>`:`<div class="card">Start your first page. Each page is a blank canvas you can restyle to match your mood.</div>`)}
+const cur=()=>U.pages.find(p=>p.id===jid);
+function newPage(){const id=Date.now();U.pages.unshift({id,title:'',text:'',bg:'#d6f1fb',fg:'#0b2a44',font:'system-ui'});jid=id;save();render()}
+function jt(v){cur().title=v;save()}function jx(v){cur().text=v;save()}
+function sty(k,v){cur()[k]=v;save();const s=$('#sh');s.style.background=cur().bg;s.style.color=cur().fg;s.style.fontFamily=cur().font}
+function theme(n){cur().bg=PRE[n][0];cur().fg=PRE[n][1];save();render()}
+function delPage(){if(!confirm)return;U.pages=U.pages.filter(p=>p.id!==jid);save();render()}
+/* To-do */
+function todo(){const T=[...U.todos.filter(t=>!t.done),...U.todos.filter(t=>t.done)];
+return`<div class="card"><div class="row"><input id="tt" placeholder="What needs doing?" style="flex:3"><input id="td" type="datetime-local" title="Remind me at"><button onclick="addT()" style="flex:none">Add</button></div><p class="mut">Add a time and Elsea will remind you.</p></div><div class="card">${T.length?T.map(t=>`<div class="todo ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="tog(${t.id})"><span>${U.pet.e}</span><span class="t">${esc(t.text)}${t.due?`<br><small class="mut">⏰ ${new Date(t.due).toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}</small>`:''}</span><button class="g sm" onclick="rmT(${t.id})">✕</button></div>`).join(''):'<span class="mut">Nothing here yet. A clear list is a clear mind.</span>'}</div>`}
+function addT(){const t=$('#tt').value.trim();if(!t)return;U.todos.push({id:Date.now(),text:t,due:$('#td').value,done:false,fired:false});save();render()}
+function tog(id){const t=U.todos.find(x=>x.id===id);t.done=!t.done;if(t.done){care(6,3);toast(`Nice! ${U.pet.name} is proud of you ${U.pet.e}`)}else{save();render()}}
+function rmT(id){U.todos=U.todos.filter(t=>t.id!==id);save();render()}
+/* Exhale (calm) */
+function calm(){return`<div class="card"><h2>How are you feeling?</h2><p class="mut">Tap the word closest to what you feel right now.</p>${Object.keys(CATS).map(c=>`<div style="margin:10px 0"><div class="mut">${CN[c]}</div><div class="row" style="gap:6px">${CATS[c].w.map(w=>`<button class="chip ${emo===w?'on':''}" onclick="feel('${w}','${c}')">${w}</button>`).join('')}</div></div>`).join('')}<div class="mut">Can’t find your feeling? Pick the closest group:</div><div class="row" style="gap:6px">${Object.keys(CATS).map(c=>`<button class="g sm" onclick="feel('${CN[c].toLowerCase()}','${c}')">${CN[c]}</button>`).join('')}</div></div>${cat?`<div class="card" style="text-align:center"><h3>Feeling ${emo}</h3><p>${CATS[cat].msg}</p><button style="padding:16px 40px;font-size:18px" onclick="begin()">Begin to breathe</button></div>`:''}`}
+function feel(w,c){emo=w;cat=c;render();window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})}
+function begin(){const f=$('#fill');f.className='go';setTimeout(breathe,3000)}
+let bt=null,bi=0,cycles=0;
+function breathe(){const c=CATS[cat];bi=0;cycles=0;const d=document.createElement('div');d.id='br';d.innerHTML=`<div class="mut" style="color:#fff9">${emo}</div><div id="orb"></div><h1 id="ph"></h1><div id="ct" style="font-size:40px"></div><p style="max-width:380px">${c.tip}</p><div id="cy"></div><button style="background:#fff;color:#0b4a8f" onclick="endB()">I feel better</button>`;document.body.append(d);step()}
+function step(){const c=CATS[cat].br,[l,s]=c[bi%c.length],o=$('#orb');if(!o)return;$('#ph').textContent=l;o.style.transition=`transform ${s}s ease-in-out`;o.style.transform=/in|joy/i.test(l)&&!/out/i.test(l)?'scale(1.4)':/out|gratitude/i.test(l)?'scale(.6)':o.style.transform;let n=s;$('#ct').textContent=n;clearInterval(bt);bt=setInterval(()=>{n--;if(n<=0){clearInterval(bt);bi++;if(bi%c.length===0){cycles++;$('#cy').textContent=cycles+' breath cycle'+(cycles>1?'s':'')+' done. You’re doing great.'}step()}else $('#ct').textContent=n},1000)}
+function endB(){clearInterval(bt);$('#br')?.remove();$('#fill').className='';care(10,3);toast(CATS[cat].msg)}
+/* Daily Glow (affirmations) */
+function affirm(){const a=U.aff,age=days(a.start,today()),L=a.list;
+return`<div class="card" style="text-align:center"><h2>Today’s affirmation</h2><p style="font-size:22px">${L.length?'“'+esc(L[age%L.length])+'”':'Add your affirmations below to begin.'}</p></div><div class="card"><h3>This week’s affirmations</h3>${age>=7?'<p class="err" style="min-height:0">A new week has begun. Write fresh affirmations for what you’re facing now, or your old ones will keep repeating.</p>':''}<p class="mut">One per line, up to 7. One shows each morning. What are you struggling with right now? Write what you need to hear.</p><textarea id="al" rows="7" placeholder="I am capable of hard things.&#10;My worth is not my grades.">${esc(L.join('\n'))}</textarea><div class="row"><label class="mut" style="flex:none">Morning time</label><input type="time" id="at" value="${a.at}" style="flex:none;width:auto"><button onclick="saveAff()" style="flex:none">Save for this week</button></div></div>`}
+function saveAff(){const a=U.aff;a.list=$('#al').value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,7);a.at=$('#at').value||'07:00';a.start=today();a.sent='';save();toast('Saved. Your week starts today.');render()}
+/* Study buddy */
+function studyV(){const C=U.cards;
+return`<div class="card"><h3>Reading reminder</h3><div class="row"><input type="time" id="rt" value="${U.read.at}" style="flex:none;width:auto"><button onclick="U.read.at=$('#rt').value;save();toast('Reminder set for '+U.read.at)" style="flex:none">Remind me daily</button></div></div>
+<div class="card"><h3>Make a flashcard</h3><input id="fq" placeholder="Question or term"><input id="fa" placeholder="Answer"><button onclick="addC()">Add card</button></div>
+<div class="card"><h3>Study (${C.length} cards)</h3>${study&&C[study.i]?`<div class="card fc" onclick="study.f=!study.f;render()">${study.f?esc(C[study.i].a):esc(C[study.i].q)}</div><p class="mut" style="text-align:center">Tap card to flip · ${study.i+1} of ${C.length}</p><div class="row"><button class="g" onclick="nx(-1)">Back</button><button onclick="nx(1)">Next</button><button class="g" onclick="study=null;render()">Done</button></div>`:`<div class="row"><button onclick="if(C.length){study={i:0,f:false};render()}else toast('Add a card first')">Start studying</button><button class="g" onclick="shuf()">Shuffle deck</button></div>`}<div style="margin-top:10px">${C.map((c,i)=>`<div class="todo"><span class="t"><b>${esc(c.q)}</b><br><small class="mut">${esc(c.a)}</small></span><button class="g sm" onclick="U.cards.splice(${i},1);save();render()">✕</button></div>`).join('')}</div></div>`}
+function addC(){const q=$('#fq').value.trim(),a=$('#fa').value.trim();if(!q||!a)return;U.cards.push({q,a});save();render()}
+function nx(d){const n=U.cards.length;study.i=(study.i+d+n)%n;study.f=false;render()}
+function shuf(){U.cards.sort(()=>Math.random()-.5);save();render()}
+/* Reminders */
+setInterval(()=>{if(!U||stage!=='app')return;const n=new Date(),hm=n.toTimeString().slice(0,5);let ch=false;
+U.todos.forEach(t=>{if(t.due&&!t.done&&!t.fired&&new Date(t.due)<=n){t.fired=true;ch=true;notify('Reminder',t.text+' '+U.pet.e)}});
+const a=U.aff;if(a.list.length&&a.sent!==today()&&hm>=a.at){a.sent=today();ch=true;notify('Good morning ☀️',a.list[days(a.start,today())%a.list.length])}
+const r=U.read;if(r.sent!==today()&&hm>=r.at){r.sent=today();ch=true;notify('Study Buddy 📚','Time to read. '+U.pet.name+' is cheering you on!')}
+if(ch)save()},20000);
+sb.auth.getSession().then(({data})=>data.session?start(data.session.user.id):render());
+</script></body></html>
