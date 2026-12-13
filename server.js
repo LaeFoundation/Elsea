@@ -85,6 +85,13 @@ if (problem) {
     error ? r.status(500).json({}) : r.json({ ok: true });
   });
 
+  app.post('/api/resolve', async (q, r) => {
+    const u = String((q.body || {}).username || '').trim().replace(/[%_\\]/g, '\\$&');
+    if (!u) return r.json({ email: null });
+    const { data } = await admin.from('profiles').select('email').ilike('username', u).maybeSingle();
+    r.json({ email: data ? data.email : null });
+  });
+
   app.use(express.static('public'));
 }
 
