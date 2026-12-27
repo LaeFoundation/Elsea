@@ -52,7 +52,10 @@ body{background:linear-gradient(180deg,#f2faff,#fff6fb) fixed;font-family:Inter,
 <script>
 const $=s=>document.querySelector(s),A=$('#app');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const sb = (window.supabase || supabase).createClient(CFG.url, CFG.key);
+const sb = window.supabase
+  ? window.supabase.createClient(CFG.url, CFG.key)
+  : null;
+if (!sb) toast('Supabase failed to load. Check your internet or CDN.');
 const blank=()=>({pet:null,pages:[],todos:[],aff:{start:today(),list:[],at:'07:00',sent:''},cards:[],read:{at:'18:00',sent:''}});
 let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(async()=>{if(U&&E){const{error}=await sb.from('userdata').upsert({id:E,data:U});if(error)toast('Could not save. Check your connection.')}},700)};
 let E=null,U=null,stage='welcome',tab='journal',err='',jid=null,emo=null,cat=null,study=null;
