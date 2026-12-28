@@ -96,8 +96,8 @@ const tabs=[['journal','Journal'],['todo','To-do'],['calm','Exhale'],['affirm','
 A.innerHTML=`<div class="wrap"><div class="top"><div class="row" style="flex:none;gap:8px">${lily(34)}<div class="logo" style="font-size:30px">Elsea</div></div><div class="row" style="flex:none"><button class="g sm" onclick="alerts()">Alerts</button><button class="g sm" onclick="logout()">Log out</button></div></div>${petBar()}<nav>${tabs.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="tab='${t[0]}';render()">${t[1]}</button>`).join('')}</nav><div id="v"></div></div>`;
 $('#v').innerHTML=({journal,todo,calm,affirm,study:studyV,byte,groom})[tab]();}
 const J=b=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
-async function login(){if(!requireSb('login'))return;let em=$('#a').value.trim(),r;if(!em.includes('@')
-async function signup(){const b={email:$('#e').value.trim(),username:$('#u').value.trim(),password:$('#p').value,question:$('#q').value,answer:$('#s').value.trim().toLowerCase()};
+async function login(){if(!requireSb('login'))return;let em=$('#a').value.trim(),r;if(!em.includes('@')){try{const j=await(await fetch('/api/resolve',J({username:em}))).json();em=j.email||em}catch(e){}}try{r=await sb.auth.signInWithPassword({email:em,password:$('#b').value})}catch(e){return go('login','Cannot reach the server: '+e.message)}const{data,error}=r;if(error)return go('login','Login failed: '+error.message);try{await start(data.user.id)}catch(e){go('login','Logged in, but loading failed: '+e.message)}}
+async function signup(){if(!requireSb('signup'))return;const b={email:$('#a').value.trim(),password:$('#b').value};let r;try{r=await sb.auth.signUp(b)}catch(e){return go('signup','Cannot reach the server: '+e.message)}const{data,error}=r;if(error)return go('signup','Signup failed: '+error.message);if(data.session){try{await start(data.user.id)}catch(e){go('signup','Account created, but loading failed: '+e.message)}}else{go('login','Check your email to confirm your account.')}}
 if(!/^\S+@\S+\.\S+$/.test(b.email)||!b.username||b.password.length<6||!b.answer)return go('signup','Please fill every field correctly.');
 const r=await fetch('/api/signup',J(b)),j=await r.json();if(!r.ok)return go('signup',j.error);
 const{data,error}=await sb.auth.signInWithPassword({email:b.email,password:b.password});if(error)return go('login','Account created. Please log in.');
@@ -108,7 +108,7 @@ const r=await fetch('/api/reset',J({email:window._fu,answer:$('#sa').value.trim(
 if(!r.ok){$('.err').textContent='Wrong answer or password too short.';return}window._fu=null;go('login','Password reset. Log in now.')}
 let pk=0;function pick(i){pk=i;document.querySelectorAll('[id^=pp]').forEach((b,j)=>b.className=j===i?'':'g')}
 function adopt(){const n=$('#pn').value.trim();if(!n)return go('pet','Give your pet a name.');U.pet={e:PETS[pk][0],name:n,mood:80,t:Date.now(),pts:0};save();stage='app';tab='journal';render()}
-async function start(id){E=id;const{data}=await sb.from('userdata').select('data').eq('id',id).maybeSingle();U=data&&data.data&&data.data.aff?data.data:blank();if(!U.pet)return go('pet');stage='app';tab='journal';render()}
+async function start(id){if(!requireSb('login'))return;E=id;const{data,error}=await sb.from('userdata').select('data').eq('id',id).maybeSingle();if(error){toast('Could not load saved data.');U=initU()}else{U=data&&data.data?data.data:initU()}stage='app';render()}
 async function logout(){if(sb){try{await sb.auth.signOut()}catch(e){}}E=U=null;go('welcome')}
 function alerts(){if(!window.Notification)return toast('Alerts are not supported in this browser.');Notification.requestPermission().then(r=>toast(r==='granted'?'Alerts on. Keep Elsea open in a tab to get reminders.':'Alerts blocked. Reminders will still appear inside Elsea.'))}
 /* Journal */
