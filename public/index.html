@@ -52,13 +52,11 @@ body{background:linear-gradient(180deg,#f2faff,#fff6fb) fixed;font-family:Inter,
 <script>
 const $=s=>document.querySelector(s),A=$('#app');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const sb = window.supabase
-  ? window.supabase.createClient(CFG.url, CFG.key)
-  : null;
-if (!sb) toast('Supabase failed to load. Check your internet or CDN.');
+const supabaseLib=window.supabase||(typeof supabase!=='undefined'?supabase:null);
+const sb=(supabaseLib&&window.CFG&&CFG.url&&CFG.key)?supabaseLib.createClient(CFG.url,CFG.key):null;
 const blank=()=>({pet:null,pages:[],todos:[],aff:{start:today(),list:[],at:'07:00',sent:''},cards:[],read:{at:'18:00',sent:''}});
-let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(async()=>{if(U&&E){const{error}=await sb.from('userdata').upsert({id:E,data:U});if(error)toast('Could not save. Check your connection.')}},700)};
-let E=null,U=null,stage='welcome',tab='journal',err='',jid=null,emo=null,cat=null,study=null;
+let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(async()=>{if(!U||!E)return;if(!sb)return toast('Supabase is not loaded. Changes may not save.');const{error}=await sb.from('userdata').upsert({id:E,data:U});if(error)toast('Could not save. Check your connection.')},700)};
+function requireSb(stageName){if(sb)return true;const msg='Supabase failed to load. Check your internet, ad blocker, or CDN.';if(stageName)go(stageName,msg);else toast(msg);return false;}
 const PETS=[['🐱','Cat'],['🐶','Pup'],['🐰','Bunny'],['🦊','Fox']];
 const CATS={
 anger:{w:'angry furious irritated frustrated resentful bitter annoyed jealous hostile outraged'.split(' '),msg:'Your anger is telling you something matters. Let’s slow your body down first, then your thoughts.',br:[['Breathe in',4],['Hold',7],['Breathe out slowly',8]],tip:'Long exhales calm your nervous system. Unclench your jaw and drop your shoulders.'},
@@ -111,7 +109,7 @@ if(!r.ok){$('.err').textContent='Wrong answer or password too short.';return}win
 let pk=0;function pick(i){pk=i;document.querySelectorAll('[id^=pp]').forEach((b,j)=>b.className=j===i?'':'g')}
 function adopt(){const n=$('#pn').value.trim();if(!n)return go('pet','Give your pet a name.');U.pet={e:PETS[pk][0],name:n,mood:80,t:Date.now(),pts:0};save();stage='app';tab='journal';render()}
 async function start(id){E=id;const{data}=await sb.from('userdata').select('data').eq('id',id).maybeSingle();U=data&&data.data&&data.data.aff?data.data:blank();if(!U.pet)return go('pet');stage='app';tab='journal';render()}
-async function logout(){await sb.auth.signOut();E=U=null;go('welcome')}
+async function logout(){if(sb){try{await sb.auth.signOut()}catch(e){}}E=U=null;go('welcome')}
 function alerts(){if(!window.Notification)return toast('Alerts are not supported in this browser.');Notification.requestPermission().then(r=>toast(r==='granted'?'Alerts on. Keep Elsea open in a tab to get reminders.':'Alerts blocked. Reminders will still appear inside Elsea.'))}
 /* Journal */
 const PRE={Calm:['#d6f1fb','#0b2a44'],Joyful:['#fff4c2','#5a3b00'],Focus:['#ffffff','#0b2a44'],Night:['#0b1f3a','#cfe8ff'],Ocean:['#0a6fa8','#ffffff'],Rose:['#ffe0ec','#5a1030']};
