@@ -57,9 +57,11 @@ const supabaseLib = window.supabase || null;
 const sb = (
     supabaseLib &&
     window.CFG &&
-    CFG.url: "https://ppdoocidxrfaccclogog.supabase.co"
-    CFG.key: "sb_publishable_J-4ak9nrYxil_e1ugatMvw_fiCnhwC1" 
-) ? supabaseLib.createClient(CFG.url, CFG.key) : null;const blank=()=>({pet:null,pages:[],todos:[],aff:{start:today(),list:[],at:'07:00',sent:''},cards:[],read:{at:'18:00',sent:''}});
+    window.CFG.url: "https://ppdoocidxrfaccclogog.supabase.co"
+    window.CFG.key: "sb_publishable_J-4ak9nrYxil_e1ugatMvw_fiCnhwC1"
+)
+    ? supabaseLib.createClient(window.CFG.url, window.CFG.key)
+    : null;const blank=()=>({pet:null,pages:[],todos:[],aff:{start:today(),list:[],at:'07:00',sent:''},cards:[],read:{at:'18:00',sent:''}});
 let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(async()=>{if(!U||!E)return;if(!sb)return toast('Supabase is not loaded. Changes may not save.');const{error}=await sb.from('userdata').upsert({id:E,data:U});if(error)toast('Could not save. Check your connection.')},700)};
 function requireSb(stageName){if(sb)return true;const msg='Supabase failed to load. Check your internet, ad blocker, or CDN.';if(stageName)go(stageName,msg);else toast(msg);return false;}let E=null,U=null,stage='welcome',tab='journal',err='',jid=null,emo=null,cat=null,study=null;
 const PETS=[['🐱','Cat'],['🐶','Pup'],['🐰','Bunny'],['🦊','Fox']];
@@ -102,16 +104,114 @@ A.innerHTML=`<div class="wrap"><div class="top"><div class="row" style="flex:non
 $('#v').innerHTML=({journal,todo,calm,affirm,study:studyV,byte,groom})[tab]();}
 const J=b=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
 async function login(){if(!requireSb('login'))return;let em=$('#a').value.trim(),r;if(!em.includes('@')){try{const j=await(await fetch('/api/resolve',J({username:em}))).json();em=j.email||em}catch(e){}}try{r=await sb.auth.signInWithPassword({email:em,password:$('#b').value})}catch(e){return go('login','Cannot reach the server: '+e.message)}const{data,error}=r;if(error)return go('login','Login failed: '+error.message);try{await start(data.user.id)}catch(e){go('login','Logged in, but loading failed: '+e.message)}}
-async function signup(){if(!requireSb('signup'))return;const b={email:$('#a').value.trim(),password:$('#b').value};let r;try{r=await sb.auth.signUp(b)}catch(e){return go('signup','Cannot reach the server: '+e.message)}const{data,error}=r;if(error)return go('signup','Signup failed: '+error.message);if(data.session){try{await start(data.user.id)}catch(e){go('signup','Account created, but loading failed: '+e.message)}}else{go('login','Check your email to confirm your account.')}}
-async function signup(){if(!requireSb('signup'))return;const b={email:$('#a').value.trim(),username:($('#u')?$('#u').value.trim():''),password:$('#b').value,answer:($('#q')?$('#q').value.trim():'')};if(!/^\S+@\S+\.\S+$/.test(b.email)||(b.password||'').length<6)return go('signup','Please fill every field correctly.');let r;try{r=await sb.auth.signUp({email:b.email,password:b.password})}catch(e){return go('signup','Cannot reach the server: '+e.message)}const{data,error}=r;if(error)return go('signup','Signup failed: '+error.message);if(data.session){try{await start(data.user.id)}catch(e){go('signup','Account created, but loading failed: '+e.message)}}else{go('login','Check your email to confirm your account.')}}
-async function signup(){if(!requireSb('signup'))return;const b={email:$('#a').value.trim(),username:($('#u')?$('#u').value.trim():''),password:$('#b').value,answer:($('#q')?$('#q').value.trim():'')};if(!/^\S+@\S+\.\S+$/.test(b.email)||(b.password||'').length<6)return go('signup','Please fill every field correctly.');let r;try{r=await sb.auth.signUp({email:b.email,password:b.password})}catch(e){return go('signup','Cannot reach the server: '+e.message)}const{data,error}=r;if(error)return go('signup','Signup failed: '+error.message);if(data.session){try{await start(data.user.id)}catch(e){go('signup','Account created, but loading failed: '+e.message)}}else{go('login','Check your email to confirm your account.')}}
-async function forgot(){const a=$('#e').value.trim().toLowerCase();
-if(!window._fu){const r=await fetch('/api/question?email='+encodeURIComponent(a));if(!r.ok)return go('forgot','No account found.');const j=await r.json();window._fu=a;go('forgot');$('#e').value=a;$('#fq').innerHTML=`<p><b>${esc(j.question)}</b></p><input id="sa" placeholder="Your answer"><input id="np" type="password" placeholder="New password (6+ characters)">`;return}
+async functionasync function signup() {
+    if (!requireSb('signup')) return;
+
+    const email = $('#e').value.trim();
+    const username = $('#u').value.trim();
+    const password = $('#p').value;
+    const question = $('#q').value;
+    const answer = $('#s').value.trim();
+
+    if (!/^\S+@\S+\.\S+$/.test(email) ||
+        username.length < 2 ||
+        password.length < 6 ||
+        !answer) {
+        return go('signup', 'Please fill every field correctly.');
+    }
+
+    try {
+        const { data, error } = await sb.auth.signUp({
+            email: email,
+            password: password,
+            options: {
+                data: {
+                    username: username,
+                    security_question: question
+                }
+            }
+        });
+
+        if (error) {
+            return go('signup', 'Signup failed: ' + error.message);
+        }
+
+        if (data.session) {
+            await start(data.user.id);
+        } else {
+            go('login', 'Check your email to confirm your account.');
+        }
+    } catch (e) {
+        go('signup', 'Registration failed: ' + e.message);
+    }
+}
 const r=await fetch('/api/reset',J({email:window._fu,answer:$('#sa').value.trim().toLowerCase(),password:$('#np').value}));
 if(!r.ok){$('.err').textContent='Wrong answer or password too short.';return}window._fu=null;go('login','Password reset. Log in now.')}
 let pk=0;function pick(i){pk=i;document.querySelectorAll('[id^=pp]').forEach((b,j)=>b.className=j===i?'':'g')}
 function adopt(){const n=$('#pn').value.trim();if(!n)return go('pet','Give your pet a name.');U.pet={e:PETS[pk][0],name:n,mood:80,t:Date.now(),pts:0};save();stage='app';tab='journal';render()}
-async function start(id){if(!requireSb('login'))return;E=id;const{data,error}=await sb.from('userdata').select('data').eq('id',id).maybeSingle();if(error){toast('Could not load saved data.');U=initU()}else{U=data&&data.data?data.data:initU()}stage='app';render()}
+
+function initU() {
+    return {
+        pet: null,
+        pages: [],
+        todos: [],
+        aff: {
+            start: today(),
+            list: [],
+            at: '07:00',
+            sent: ''
+        },
+        cards: [],
+        read: {
+            at: '18:00',
+            sent: ''
+        },
+        trash: [],
+        chats: [],
+        ctrash: [],
+        st: {
+            xp: 0,
+            streak: 0,
+            last: '',
+            rev: 0,
+            ok: 0,
+            min: 0,
+            exam: ''
+        }
+    };
+}
+
+async function start(id) {
+    if (!requireSb('login')) return;
+
+    E = id;
+
+    try {
+        const { data, error } = await sb
+            .from('userdata')
+            .select('data')
+            .eq('id', id)
+            .maybeSingle();
+
+        if (error) {
+            console.error('Error loading user data:', error);
+            toast('Could not load saved data.');
+            U = initU();
+        } else {
+            U = data && data.data ? data.data : initU();
+        }
+
+        stage = U.pet ? 'app' : 'pet';
+        render();
+
+    } catch (error) {
+        console.error('Elsea startup error:', error);
+        toast('Something went wrong while loading Elsea.');
+        U = initU();
+        stage = 'pet';
+        render();
+    }
+}
 async function logout(){if(sb){try{await sb.auth.signOut()}catch(e){}}E=U=null;go('welcome')}
 function alerts(){if(!window.Notification)return toast('Alerts are not supported in this browser.');Notification.requestPermission().then(r=>toast(r==='granted'?'Alerts on. Keep Elsea open in a tab to get reminders.':'Alerts blocked. Reminders will still appear inside Elsea.'))}
 /* Journal */
