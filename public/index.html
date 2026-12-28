@@ -56,7 +56,7 @@ const supabaseLib=window.supabase||(typeof supabase!=='undefined'?supabase:null)
 const sb=(supabaseLib&&window.CFG&&CFG.url&&CFG.key)?supabaseLib.createClient(CFG.url,CFG.key):null;
 const blank=()=>({pet:null,pages:[],todos:[],aff:{start:today(),list:[],at:'07:00',sent:''},cards:[],read:{at:'18:00',sent:''}});
 let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(async()=>{if(!U||!E)return;if(!sb)return toast('Supabase is not loaded. Changes may not save.');const{error}=await sb.from('userdata').upsert({id:E,data:U});if(error)toast('Could not save. Check your connection.')},700)};
-function requireSb(stageName){if(sb)return true;const msg='Supabase failed to load. Check your internet, ad blocker, or CDN.';if(stageName)go(stageName,msg);else toast(msg);return false;}
+function requireSb(stageName){if(sb)return true;const msg='Supabase failed to load. Check your internet, ad blocker, or CDN.';if(stageName)go(stageName,msg);else toast(msg);return false;}let E=null,U=null,stage='welcome',tab='journal',err='',jid=null,emo=null,cat=null,study=null;
 const PETS=[['🐱','Cat'],['🐶','Pup'],['🐰','Bunny'],['🦊','Fox']];
 const CATS={
 anger:{w:'angry furious irritated frustrated resentful bitter annoyed jealous hostile outraged'.split(' '),msg:'Your anger is telling you something matters. Let’s slow your body down first, then your thoughts.',br:[['Breathe in',4],['Hold',7],['Breathe out slowly',8]],tip:'Long exhales calm your nervous system. Unclench your jaw and drop your shoulders.'},
