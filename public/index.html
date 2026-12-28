@@ -96,7 +96,7 @@ const tabs=[['journal','Journal'],['todo','To-do'],['calm','Exhale'],['affirm','
 A.innerHTML=`<div class="wrap"><div class="top"><div class="row" style="flex:none;gap:8px">${lily(34)}<div class="logo" style="font-size:30px">Elsea</div></div><div class="row" style="flex:none"><button class="g sm" onclick="alerts()">Alerts</button><button class="g sm" onclick="logout()">Log out</button></div></div>${petBar()}<nav>${tabs.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="tab='${t[0]}';render()">${t[1]}</button>`).join('')}</nav><div id="v"></div></div>`;
 $('#v').innerHTML=({journal,todo,calm,affirm,study:studyV,byte,groom})[tab]();}
 const J=b=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
-async function login(){let em=$('#a').value.trim(),r;if(!em.includes('@')){try{const j=await(await fetch('/api/resolve',J({username:em}))).json();em=j.email||em}catch(e){}}try{r=await sb.auth.signInWithPassword({email:em,password:$('#b').value})}catch(e){return go('login','Cannot reach the server: '+e.message)}const{data,error}=r;if(error)return go('login','Login failed: '+error.message);try{await start(data.user.id)}catch(e){go('login','Logged in, but loading failed: '+e.message)}}
+async function login(){if(!requireSb('login'))return;let em=$('#a').value.trim(),r;if(!em.includes('@')
 async function signup(){const b={email:$('#e').value.trim(),username:$('#u').value.trim(),password:$('#p').value,question:$('#q').value,answer:$('#s').value.trim().toLowerCase()};
 if(!/^\S+@\S+\.\S+$/.test(b.email)||!b.username||b.password.length<6||!b.answer)return go('signup','Please fill every field correctly.');
 const r=await fetch('/api/signup',J(b)),j=await r.json();if(!r.ok)return go('signup',j.error);
