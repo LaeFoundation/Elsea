@@ -290,5 +290,5 @@ U.todos.forEach(t=>{if(t.due&&!t.done&&!t.fired&&new Date(t.due)<=n){t.fired=tru
 const a=U.aff;if(a.list.length&&a.sent!==today()&&hm>=a.at){a.sent=today();ch=true;notify('Good morning ☀️',a.list[days(a.start,today())%a.list.length])}
 const r=U.read;if(r.sent!==today()&&hm>=r.at){r.sent=today();ch=true;notify('Study Buddy 📚','Time to read. '+U.pet.name+' is cheering you on!')}
 if(ch)save()},20000);
-sb.auth.getSession().then(({data})=>data.session?start(data.session.user.id):render());
+if(sb){sb.auth.getSession().then(({data})=>data&&data.session?start(data.session.user.id):render()).catch(()=>render())}else{render()}
 </script></body></html>
